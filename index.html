@@ -1,4 +1,4 @@
-<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'sha256-/nVDQf4DlnduU1tc5nAZmWYp1UbRaxlQgjC+rNMrUKs='; script-src 'sha256-4mse/FuYerFaWwCrCZxj8m0XehHNT1rFTNh1ixvN01A='; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Murodxan · Bağ evləri</title><meta name="theme-color" content="#073f3c"><meta name="robots" content="noindex"><style>:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#142f39;background:#f4f7f6;--ink:#102f36;--green:#007367;--muted:#536871;--line:#d8e3e1;--pale:#e0f3ee}
+<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'sha256-8t5ddeaaoD6JWd6sk1g6RnK5RAy/cZkIw5oJ8/7y87I='; script-src 'sha256-MITtXuSNJB/ZAiPBHE4EGLzUOP6pnVo1tyhGNyDV1nU='; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Murodxan · Bağ evləri</title><meta name="theme-color" content="#073f3c"><meta name="robots" content="noindex"><style>:root{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#142f39;background:#f4f7f6;--ink:#102f36;--green:#007367;--muted:#536871;--line:#d8e3e1;--pale:#e0f3ee}
 *{box-sizing:border-box}
 body,p,h1,h2,h3,button,figure,form{margin:0}
 body{min-height:100dvh;display:flex;flex-direction:column}
@@ -222,13 +222,19 @@ dialog button{position:absolute;right:12px;top:12px;font-size:1.6rem;width:46px;
 
 html {scroll-padding-top:12px}
 #main:focus{outline:none}
+
+.demo-info{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;padding:7px 14px}
+.get-android{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#004b44;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.get-android:hover{color:#007367}.get-android svg{width:16px;height:16px}
+.android-demo .get-android{display:none}
+@media(max-width:590px){.demo-info{font-size:.8rem;line-height:1.5}.get-android{padding:6px 4px}}
 </style></head>
 <body >
 <header><div class="wrap nav">
 <a class="brand" href="#/" aria-label="Murodxan"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34V15L20 4l16 11v19M12 34V18l8 7 8-7v16" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Murodxan</a>
 <nav><a href="#/">Evlər</a><a href="#/?page=elanlarim">Elanlarım</a><a href="#/admin/" id="office">Admin panel <span id="count"></span></a></nav>
 <a class="btn primary" href="#/?page=elan-ver"><b>＋</b> Elan ver</a>
-</div></header><div class="demo-info">Sınaq versiyası · Dəyişikliklər yalnız bu brauzerdə saxlanılır.</div>
+</div></header><div class="demo-info"><span>Sınaq versiyası · Dəyişikliklər yalnız bu brauzerdə saxlanılır.</span><a class="get-android" href="./Murodxan-Demo.apk" download="Murodxan-Demo.apk" title="Saytı telefonun brauzerində açan qısayol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M3 16v4h18v-4"/></svg>Android qısayolunu yüklə</a></div>
 <main class="wrap" id="main" aria-live="polite"><p class="message">Elanlar yüklənir…</p></main>
 <footer class="wrap"><span>Murodxan · Açıq sınaq</span><span>Nümunə elanları real kirayə üçün nəzərdə tutulmayıb.</span></footer>
 <dialog id="picture"><form method="dialog"><button aria-label="Bağla">×</button></form><img alt="Evin böyük fotosu"></dialog>
@@ -280,7 +286,11 @@ function initialDemo(){
  const events=listings.map(h=>({listing:h.id,title:h.title,action:h.state,reason:h.note,at:h.modified}))
  return {allowAds:true,categories,listings:listings.reverse(),requests:requests.reverse(),events:events.reverse(),log:[]}
 }
-const demoKey='murodxan:demo:1:'+location.pathname
+const androidDemo=new URLSearchParams(location.search).get('android')==='1'
+const demoKey='murodxan:demo:1:'+new URL('.',location.href).pathname
+document.body.classList.toggle('android-demo',androidDemo)
+if(androidDemo) document.querySelector('#office').remove()
+
 function getStore(){
  for(const name of ['localStorage','sessionStorage']){
   try{const s=window[name];s.setItem(demoKey+':check','1');s.removeItem(demoKey+':check');return s}catch{}
@@ -292,7 +302,24 @@ const store={
  getItem(key){try{return workingCopy??cache?.getItem(key)}catch{return workingCopy}},
  setItem(key,value){if(cache)cache.setItem(key,value);workingCopy=value}
 }
-if(!cache)document.querySelector('.demo-info').textContent='Sınaq versiyası · Dəyişikliklər sənədi bağlayanadək saxlanılır.'
+// Preserve the original market key. Recover a legacy panel if the market
+// was never edited. The legacy copy stays untouched, even if storage is full.
+if(cache){
+ try{
+  if(cache.getItem(demoKey)===null){
+   for(const suffix of ['admin.html','index.html']){
+    const raw=cache.getItem(demoKey+suffix)
+    if(!raw)continue
+    const saved=JSON.parse(raw)
+    if(!['listings','requests','events','log'].every(k=>Array.isArray(saved?.[k]))) continue
+    workingCopy=raw
+    cache.setItem(demoKey,raw)
+    break
+   }
+  }
+ }catch{}
+}
+if(!cache)document.querySelector('.demo-info span').textContent='Sınaq versiyası · Dəyişikliklər sənədi bağlayanadək saxlanılır.'
 function loadDemo(){
  try{
   const saved=JSON.parse(store?.getItem(demoKey))
@@ -505,9 +532,9 @@ function requestForms(h,api,run){
    e.preventDefault()
    run(f.querySelector('button'), async()=>{
     await api('office',JSON.stringify({...Object.fromEntries(new FormData(f)),id:h.id,op,request}))
-    const link=document.createElement('a')
+    const link=document.createElement(androidDemo?'strong':'a')
     link.href='#/admin/?view='+(op==='booking'?'bookings':'reports')
-    link.textContent='Sorğu qeydə alındı. Paneldə bax'
+    link.textContent=androidDemo?'Sorğu qeydə alındı.':'Sorğu qeydə alındı. Paneldə bax'
     f.replaceWith(link)
    })
   }
@@ -525,10 +552,14 @@ async function openPage(){
  const [pathname,query]=(address||'/').split('?')
  const params=new URLSearchParams(query)
  const page=['/admin','/admin/yoxlama'].includes(pathname.replace(/\/+$/,''))?pathname.replace(/\/+$/,''):'/'
+ if(androidDemo && page!=='/'){
+  location.replace('#/')
+  return
+ }
  const admin=page!=='/',review='#/admin/yoxlama/'
  const route=admin?page:params.has('ev')?'/ev/'+Number(params.get('ev')):['elan-ver','elanlarim'].includes(params.get('page'))?'/'+params.get('page'):'/'
  const path=admin?'#'+page+'/':route==='/'?'#/':'#/?page='+route.slice(1)
- document.title='Murodxan · Bağ evləri'
+ document.title=admin?'Murodxan · Admin panel':'Murodxan · Bağ evləri'
  document.body.classList.toggle('mx',admin)
  const old=$('#main'),main=old.cloneNode(false)
  old.replaceWith(main)
@@ -643,7 +674,7 @@ function post(){
 async function refresh(){
  const result=await api()
  board=result;data=result.listings;events=result.events
- $('#count').textContent=data.filter(h=>h.state==='pending').length||''
+ if(!androidDemo)$('#count').textContent=data.filter(h=>h.state==='pending').length||''
  if(admin){
   const tabs=Object.entries(statuses).map(([k,t])=>`<a href="${k==='history'?'#/admin/?view=history':review+'?tab='+k}" ${k===tab?'aria-current="page"':''}>${t}${k!=='history'?` <b>${data.filter(h=>h.state===k).length}</b>`:''}</a>`).join('')
   buildOffice({result,esc,stamp,state,listing,tabs,toast,run,api,refresh,route,tab,params,review,admin,main})
@@ -651,6 +682,7 @@ async function refresh(){
  else if(route==='/elan-ver')post()
  else if(route.startsWith('/ev/'))detail(live().find(h=>String(h.id)===route.split('/')[2]||h.legacy===route.split('/')[2]))
  else market()
+ if(androidDemo) main.querySelectorAll('a[href^="#/admin"]').forEach(a=>a.remove())
 }
 async function run(btn,fn,problem=toast){
  if(busy)return
@@ -674,7 +706,7 @@ main.addEventListener('click',e=>{
   const fd=new FormData();for(const key in villa)fd.set(key,villa[key])
   fd.set('request',demoRequestKey())
   const {id}=await api('listings',fd)
-  location.hash=review+'?new='+id
+  location.hash=androidDemo?'#/?page=elanlarim&new='+id:review+'?new='+id
  })
  if(b.dataset.act)change(b,b.dataset.act)
  if(b.hasAttribute('data-reason')){const r=b.closest('section').querySelector('form');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()}
@@ -700,6 +732,17 @@ try{
 
 }
 window.addEventListener('hashchange',openPage)
-window.addEventListener('storage',e=>{if(e.key===demoKey)workingCopy=null})
+function updateOtherTab(){
+ workingCopy=null
+ // Don't replace forms while someone is typing or reviewing a photo.
+ const main=document.querySelector('main')
+ if(!main || main.querySelector('#add,form[data-request],.return:not([hidden]),dialog[open]') ||
+  document.querySelector('#picture[open]') || main.querySelector('input:focus,textarea:focus,select:focus'))return
+ if([...main.querySelectorAll('input[type=search]')].some(el=>el.value))return
+ const offset=window.scrollY
+ openPage().then(()=>window.scrollTo(0,offset))
+}
+window.addEventListener('storage',e=>{if(e.key===demoKey || e.key===null)updateOtherTab()})
+window.addEventListener('pageshow',e=>{if(e.persisted && cache)updateOtherTab()})
 openPage()
 </script></body></html>

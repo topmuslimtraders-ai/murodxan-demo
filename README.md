@@ -1,2 +1,2 @@
-# murodxan-demo
-Murodxan — Sayt və idarə panelinin demo versiyası. Yalnız nümunə məlumatları ilə işləyir.
+# Muradxan
+Muradxan — Sayt və idarə panelinin demo versiyası. Yalnız nümunə məlumatları ilə işləyir.
